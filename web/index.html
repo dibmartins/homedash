@@ -26,6 +26,7 @@
     corridas 0 desliga a tela de corridas de rua (que aparece no lugar de uma foto, de tempos em tempos)
     ingles  nível das palavras em inglês: basico, intermediario ou avancado (o padrão vem do perfil no script,
             senão intermediario); 0 desliga a tela de palavras (que aparece no lugar de uma foto, de tempos em tempos)
+    energia 0 desliga a tela de energia solar (que aparece no lugar de uma foto, de tempos em tempos)
     carro3d 0 tira o carro 3D dessa tela (no Chromecast ele já fica desligado, para poupar memória)
   Sem "api", o painel mostra dados de exemplo.
 -->
@@ -354,6 +355,46 @@
   #voc .pt span { font-size: 0.85vw; letter-spacing: 0.2em; text-transform: uppercase; color: #9aa1ad; white-space: nowrap; }
   #voc .pt b { font-size: 2.2vw; color: #f2b544; }
 
+  /* ---------- energia solar, no lugar da foto ---------- */
+  #solar { position: fixed; left: 45vw; right: 0; top: 0; bottom: 0; z-index: 1; overflow: hidden; color: #eef1f5;
+    background: radial-gradient(ellipse at 70% -25%, #4a3708, #11151c 62%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%); mask-image: linear-gradient(90deg, transparent 0, #000 9%);
+    opacity: 0; transition: opacity 1.5s ease; text-shadow: none; padding: 4vh 2.6vw 3vh 5vw; display: flex; flex-direction: column; }
+  #solar.show { opacity: 1; }
+  body.has-news #solar { bottom: 6vh; }
+  .lite body.has-news #solar { bottom: 8.8vh; }
+  body.solar #verse, body.solar #bg { opacity: 0; }
+  .lite #solar { -webkit-mask-image: none; mask-image: none; transition: none; }
+  #solar .bb { font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif; font-weight: 400; letter-spacing: 0.02em; }
+  #solar .mu { color: #a3acba; }
+  #solar .chead { display: flex; align-items: baseline; gap: 1.2vw; flex: none; }
+  #solar .brand { color: #ffd23f; font-size: 3.2vw; line-height: 0.9; white-space: nowrap; }
+  #solar .cname { font-size: 1.45vw; color: #d9dce3; white-space: nowrap; }
+  #solar .top { flex: none; display: flex; align-items: flex-end; gap: 2.3vw; margin-top: 3.6vh; }
+  #solar .big { font-size: 10.6vw; font-weight: 700; line-height: 0.86; letter-spacing: -0.03em; white-space: nowrap; }
+  #solar .big span { font-size: 2.7vw; font-weight: 500; letter-spacing: 0; color: #a3acba; }
+  #solar .cmp { font-size: 1.6vw; font-weight: 600; line-height: 1.25; padding-bottom: 0.4vh; }
+  #solar .cmp div { font-size: 1.3vw; font-weight: 400; margin-top: 0.5vh; }
+  #solar .tit { flex: none; display: flex; align-items: center; gap: 0.7vw; margin: 3.4vh 0 1vh; font-size: 1.05vw; letter-spacing: 0.14em; text-transform: uppercase; color: #a3acba; }
+  #solar .tit:after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.12); order: 1; }
+  #solar .leg { order: 2; display: flex; align-items: center; gap: 0.5vw; letter-spacing: 0; text-transform: none; color: #d5dbe5; }
+  #solar .leg i { width: 0.85vw; height: 0.85vw; border-radius: 0.2vw; background: #b8922a; }
+  #solar .leg i.a { width: 1.4vw; height: 0.2vw; background: #c3cbd8; margin-left: 0.7vw; }
+  /* barras: a altura é uma porcentagem da área do gráfico, que ocupa o que sobrar da tela */
+  #solar .gr { flex: 1 1 0; min-height: 0; display: flex; padding-top: 3.6vh; }
+  #solar .c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; text-align: center; }
+  #solar .ar { flex: 1 1 0; min-height: 0; position: relative; border-bottom: 1px solid rgba(255,255,255,0.25); }
+  #solar .ar i { position: absolute; left: 21%; right: 21%; bottom: 0; border-radius: 0.3vw 0.3vw 0 0; background: #b8922a; }
+  #solar .ar u { position: absolute; left: 12%; right: 12%; height: 0.22vw; margin-bottom: -0.11vw; border-radius: 0.11vw; background: #c3cbd8; box-shadow: 0 0 0 0.1vw #171a1d; }
+  #solar .ar b { position: absolute; left: 0; right: 0; margin-bottom: 0.7vh; font-size: 1.2vw; line-height: 1; }
+  #solar .ms { flex: none; margin-top: 0.8vh; font-size: 1.1vw; color: #a3acba; }
+  #solar .c.at .ar i { background: #ffd23f; }
+  #solar .c.at .ms { color: #eef1f5; font-weight: 700; }
+  #solar .st { flex: none; display: flex; gap: 1.7vw; margin-top: 3vh; font-size: 1.2vw; }
+  #solar .st > div { flex: 1 1 0; min-width: 0; }
+  #solar .st b { display: block; font-size: 2.4vw; line-height: 1.2; white-space: nowrap; }
+  #solar .st b span { font-size: 1.25vw; font-weight: 500; color: #a3acba; }
+
   /* ---------- manutenção do carro, no lugar da foto ---------- */
   #carro { position: fixed; left: 45vw; right: 0; top: 0; bottom: 0; z-index: 1; overflow: hidden; color: #e5e7eb;
     background: radial-gradient(ellipse at 60% -20%, #2a0a0d, #11151c 65%); /* o mesmo fundo do cinema */
@@ -439,6 +480,7 @@
   <div id="carro" class="hidden"></div>
   <div id="corr" class="hidden"></div>
   <div id="voc" class="hidden"></div>
+  <div id="solar" class="hidden"></div>
   <div id="verse" class="hidden"><div class="vt"></div><div class="vr"></div></div>
   <div id="status"></div>
   <div id="news" class="hidden"><div class="tag">Notícias</div><div class="lane"><div id="news-track"></div></div></div>
@@ -904,10 +946,12 @@
     else if (carOn) hideCar();
     else if (corrOn) hideCorr();
     else if (vocOn) hideVoc();
+    else if (solOn) hideSol();
     else if (cineReady() && ++cineCount >= CINE_EVERY) { cineCount = 0; showCine(); scheduleNext(CINE_MS); return; }
     else if (carReady() && ++carCount >= CAR_EVERY) { carCount = 0; showCar(); scheduleNext(CAR_MS); return; }
     else if (corrReady() && ++corrCount >= CORR_EVERY) { corrCount = 0; showCorr(); scheduleNext(CORR_MS); return; }
     else if (vocReady() && ++vocCount >= VOC_EVERY) { vocCount = 0; showVoc(); scheduleNext(VOC_MS); return; }
+    else if (solReady() && ++solCount >= SOL_EVERY) { solCount = 0; showSol(); scheduleNext(SOL_MS); return; }
     showPhoto(1);
   }
   function showPhoto(step) {
@@ -918,7 +962,7 @@
     prefetchNext();
   }
   // Botões de canal do controle (CH+ / CH−, no app da TV) ou Page Up / Page Down no computador:
-  // pula para a tela seguinte/anterior na ordem fotos → cinema → carro → corridas → inglês (só as que têm dados).
+  // pula para a tela seguinte/anterior na ordem fotos → cinema → carro → corridas → inglês → energia solar (só as que têm dados).
   // Se só houver fotos, passa para a foto seguinte/anterior. Depois a rotação segue normalmente.
   var lastSkip = 0;
   function skipScreen(step) {
@@ -930,17 +974,20 @@
     if (carReady()) list.push("carro");
     if (corrReady()) list.push("corr");
     if (vocReady()) list.push("voc");
-    var cur = cineOn ? "cine" : carOn ? "carro" : corrOn ? "corr" : vocOn ? "voc" : "fotos";
+    if (solReady()) list.push("solar");
+    var cur = cineOn ? "cine" : carOn ? "carro" : corrOn ? "corr" : vocOn ? "voc" : solOn ? "solar" : "fotos";
     var i = Math.max(0, list.indexOf(cur));
     var to = list[(i + step + list.length) % list.length];
     if (cineOn) hideCine();
     if (carOn) hideCar();
     if (corrOn) hideCorr();
     if (vocOn) hideVoc();
+    if (solOn) hideSol();
     if (to === "cine") { cineCount = 0; showCine(); scheduleNext(CINE_MS); }
     else if (to === "carro") { carCount = 0; showCar(); scheduleNext(CAR_MS); }
     else if (to === "corr") { corrCount = 0; showCorr(); scheduleNext(CORR_MS); }
     else if (to === "voc") { vocCount = 0; showVoc(); scheduleNext(VOC_MS); }
+    else if (to === "solar") { solCount = 0; showSol(); scheduleNext(SOL_MS); }
     else if (photos.length) showPhoto(cur === "fotos" ? step : 1);
   }
   window.__skipScreen = skipScreen;
@@ -1596,6 +1643,90 @@
     vocHideTimer = setTimeout(function () { el.classList.add("hidden"); el.innerHTML = ""; }, 1600);
   }
 
+  // ---------- energia solar ----------
+  // De tempos em tempos, a tela da direita mostra a produção dos painéis solares no lugar da foto: o último mês
+  // fechado, os 12 meses até ele (cada um com a marca do mesmo mês do ano anterior) e o total do ano.
+  // Os dados vêm da aba "Energia" da planilha, uma linha por mês (veja getEnergia_ no script).
+  var SOL_PARAM = (params.get("energia") || "").toLowerCase();
+  var SOL_EVERY = 7, SOL_MS = 40 * 1000, solCount = 0, solOn = false, solHideTimer = null;
+  var SOL_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function solReady() {
+    var e = lastData && lastData.energia;
+    return SOL_PARAM !== "0" && !!(e && e.meses && e.meses.length);
+  }
+  function solNum(x, d) {
+    var p = Math.abs(x).toFixed(d || 0).split(".");
+    return (x < 0 && +Math.abs(x).toFixed(d || 0) ? "−" : "") + p[0].replace(/\B(?=(\d{3})+$)/g, ".") + (p[1] ? "," + p[1] : "");
+  }
+  // meses contados desde o ano 0, para andar para trás sem se preocupar com a virada do ano
+  function solIdx(m) { var p = m.split("-"); return +p[0] * 12 + (+p[1] - 1); }
+  function solHtml(meses) {
+    var map = {}, last = -1;
+    meses.forEach(function (x) { var i = solIdx(x.m); map[i] = x; if (i > last) last = i; });
+    var atual = map[last], ano = Math.floor(last / 12), mes = last % 12, antes = map[last - 12], i;
+    var nome = SOL_MES[mes], cmp = "";
+    if (antes && antes.kwh > 0) {
+      var pct = (atual.kwh / antes.kwh - 1) * 100;
+      cmp = (Math.abs(pct) < 1 ? "Quase igual<br>a " : solNum(Math.abs(pct)) + "% " + (pct > 0 ? "a mais" : "a menos") + "<br>que ") + nome + " de " + (ano - 1) +
+        '<div class="mu">' + solNum(antes.kwh) + " kWh no ano anterior</div>";
+    }
+    // gráfico: rótulo só no mês atual, no melhor e no pior, para não encher a tela de números
+    var max = 1, hi = last, lo = last, temAntes = false;
+    for (i = last - 11; i <= last; i++) {
+      if (map[i - 12]) { max = Math.max(max, map[i - 12].kwh); temAntes = true; }
+      if (!map[i]) continue;
+      max = Math.max(max, map[i].kwh);
+      if (map[i].kwh > map[hi].kwh) hi = i;
+      if (map[i].kwh < map[lo].kwh) lo = i;
+    }
+    var h = '<div class="chead"><span class="brand bb">Energia solar</span><span class="cname">' + nome.charAt(0).toUpperCase() + nome.slice(1) + " de " + ano + "</span></div>" +
+      '<div class="top"><div class="big">' + solNum(atual.kwh) + '<span> kWh</span></div><div class="cmp">' + cmp + "</div></div>" +
+      '<div class="tit"><span>Últimos 12 meses, em kWh</span>' + (temAntes ? '<span class="leg"><i></i>no mês<i class="a"></i>um ano antes</span>' : "") + '</div><div class="gr">';
+    for (i = last - 11; i <= last; i++) {
+      var v = map[i], a = map[i - 12], pv = v ? v.kwh / max * 100 : 0, pa = a ? a.kwh / max * 100 : 0;
+      h += '<div class="c' + (i === last ? " at" : "") + '"><div class="ar">' + (v ? '<i style="height:' + pv.toFixed(1) + '%"></i>' : "") +
+        (a ? '<u style="bottom:' + pa.toFixed(1) + '%"></u>' : "") +
+        (v && (i === last || i === hi || i === lo) ? '<b style="bottom:' + Math.max(pv, pa).toFixed(1) + '%">' + solNum(v.kwh) + "</b>" : "") +
+        '</div><div class="ms">' + SOL_MES[i % 12].slice(0, 3) + "</div></div>";
+    }
+    // total do ano, comparado com os mesmos meses do ano anterior (só se não faltar nenhum)
+    var tot = 0, totA = 0, todos = true, n = 0;
+    for (i = last - mes; i <= last; i++) {
+      if (map[i]) { tot += map[i].kwh; n++; }
+      if (map[i - 12]) totA += map[i - 12].kwh;
+      if (!map[i] || !map[i - 12]) todos = false;
+    }
+    var varia = todos && totA > 0 ? (tot / totA - 1) * 100 : null, sub = n <= mes ? "só " + n + (n > 1 ? " meses" : " mês") + " na planilha" : mes < 11 ? "até " + nome : "";
+    if (varia !== null) sub = (varia >= 0.05 ? "+" : "") + solNum(varia, 1) + "% sobre " + (ano - 1);
+    h += '</div><div class="st">' + solStat("Total de " + ano, solNum(tot), sub) +
+      solStat("Média por dia", solNum(atual.kwh / new Date(ano, mes + 1, 0).getDate(), 1), "em " + nome);
+    if (atual.melhor > 0) h += solStat("Melhor dia", solNum(atual.melhor, 1), atual.dias ? (/^\d+$/.test(atual.dias) ? "dia " : "dias ") + esc(atual.dias) : "em " + nome);
+    return h + "</div>";
+  }
+  function solStat(l, v, s) { return '<div><div class="mu">' + l + "</div><b>" + v + "<span> kWh</span></b><div>" + s + "</div></div>"; }
+  function showSol() {
+    bgGen++; // cancela vídeo que ainda estava carregando
+    if (NATIVE && document.documentElement.classList.contains("nv")) {
+      NATIVE.stop();
+      document.documentElement.classList.remove("nv");
+      [].slice.call($("bg").querySelectorAll(".nv")).forEach(function (n) { n.remove(); });
+    }
+    clearTimeout(solHideTimer);
+    var el = $("solar");
+    el.innerHTML = solHtml(lastData.energia.meses);
+    el.classList.remove("hidden");
+    solOn = true;
+    document.body.classList.add("solar");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); }); });
+  }
+  function hideSol() {
+    var el = $("solar");
+    solOn = false;
+    el.classList.remove("show");
+    document.body.classList.remove("solar");
+    solHideTimer = setTimeout(function () { el.classList.add("hidden"); el.innerHTML = ""; }, 1600);
+  }
+
   // ---------- manutenção do carro ----------
   // De tempos em tempos, a tela da direita mostra a saúde dos itens de manutenção do carro no lugar da foto.
   // A saúde é quanto ainda resta do intervalo de troca, em km ou em meses (o que acabar primeiro).
@@ -1916,6 +2047,13 @@
           [9, "Cidade Vizinha", "Corrida das Flores", ["6"]], [9, "Serra", "Trail Run", ["25", "16", "8"]], [9, "Capital", "Meia da Cidade", ["21", "10", "5"]],
           [23, "Cidade Vizinha", "Corrida de Natal", ["5"]]
         ].map(function (r, i) { return { d: dayStr(r[0]), city: r[1], name: r[2], km: r[3], id: String(i) }; })
+      },
+      // valores inventados: 24 meses até o mês passado
+      energia: {
+        meses: [520, 490, 470, 400, 340, 310, 330, 390, 430, 480, 510, 540, 500, 505, 455, 410, 325, 315, 318, 402, 415, 470, 525, 560].map(function (k, i) {
+          var d = new Date(new Date().getFullYear(), new Date().getMonth() - 24 + i, 1);
+          return { m: d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2), kwh: k, melhor: k / 22, dias: "12" };
+        })
       },
       demo: true
     };

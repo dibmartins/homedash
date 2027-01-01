@@ -56,7 +56,7 @@ O workflow `.github/workflows/android.yml` gera o APK a cada mudança em `androi
 3. Abra o **Painel da Família**. Na primeira vez aparece a configuração. O jeito mais fácil: no celular, copie o endereço completo do painel (o mesmo que você usa no navegador, com `pessoa`, `api`, `token` etc.), abra o app **Google TV**, toque no teclado do controle virtual e cole no primeiro campo. O app preenche o resto sozinho; é só conferir e salvar.
 4. Marque "Abrir o painel quando a TV ligar". No Android 10 ou mais novo, o app pede a permissão "Sobrepor a outros apps", necessária para abrir sozinho. Se a TV não mostrar essa tela, ative pelo computador: `adb shell appops set br.com.homedash SYSTEM_ALERT_WINDOW allow`.
 
-**No controle:** as setas para os lados trocam de perfil (família, pessoa 1, 2, 3) e a escolha fica salva. Os botões de canal (CH+ / CH−) pulam para a tela seguinte/anterior do lado direito (fotos, cinema, carro, corridas, inglês); no computador, Page Down / Page Up fazem o mesmo. Toque curto no OK recarrega o painel. Segure o OK (ou aperte MENU) para voltar à configuração.
+**No controle:** as setas para os lados trocam de perfil (família, pessoa 1, 2, 3) e a escolha fica salva. Os botões de canal (CH+ / CH−) pulam para a tela seguinte/anterior do lado direito (fotos, cinema, carro, corridas, inglês, energia solar); no computador, Page Down / Page Up fazem o mesmo. Toque curto no OK recarrega o painel. Segure o OK (ou aperte MENU) para voltar à configuração.
 
 **Assinatura:** para que cada versão nova instale por cima da anterior, cadastre os segredos `HOMEDASH_KEYSTORE_BASE64`, `HOMEDASH_KEYSTORE_PASSWORD`, `HOMEDASH_KEY_ALIAS` e `HOMEDASH_KEY_PASSWORD` em **Settings > Secrets and variables > Actions**. Sem eles, o APK sai com a chave de debug.
 
@@ -151,6 +151,20 @@ Os dados ficam em duas abas da mesma planilha do cardápio:
 A saúde de um item é quanto ainda resta do intervalo de troca, em km ou em meses (o que acabar primeiro). O km de hoje é estimado pela média de uso, a partir da leitura mais recente (a da aba Carro ou a da última troca registrada). Itens sem data nem km contam desde a compra. Em **Situação**, `trocar` deixa o item vermelho (por exemplo, um desgaste apontado pela oficina) e `sem registro` deixa o item cinza até você informar a data. A **Observação** aparece em amarelo no card.
 
 Sem a aba Manutenção, a tela não aparece. Para tirar de um perfil, coloque `carro: false` nele; para desligar numa TV, use `?carro=0` no endereço do painel, e `?carro3d=0` para trocar o 3D pela foto fixa. Para conferir os dados, execute `testeCarro` no editor do Apps Script.
+
+## 12. Energia solar (opcional)
+
+De tempos em tempos (a cada 7 fotos, por 40 segundos), a tela da direita mostra a produção dos painéis solares no lugar da foto: o último mês fechado em destaque, comparado com o mesmo mês do ano anterior, as barras dos últimos 12 meses (o traço claro é o mesmo mês um ano antes), o total do ano, a média por dia e o melhor dia.
+
+Os dados ficam na aba **Energia** da mesma planilha do cardápio, uma linha por mês já fechado, em qualquer ordem:
+
+| Aba | Colunas |
+|---|---|
+| Energia | Mês (ex.: `2026-12` ou `12/2026`) · kWh · Melhor dia (kWh, opcional) · Dia do melhor (opcional, ex.: `25` ou `25 e 27`) |
+
+Com 24 meses preenchidos, todas as comparações aparecem; com menos, a tela mostra só o que dá para calcular. Basta acrescentar uma linha a cada mês.
+
+Sem a aba Energia, a tela não aparece. Para tirar de um perfil, coloque `energia: false` nele; para desligar numa TV, use `?energia=0` no endereço do painel. Para conferir os dados, execute `testeEnergia` no editor do Apps Script.
 
 ## Fotos e vídeos do álbum
 
