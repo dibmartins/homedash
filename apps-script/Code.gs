@@ -10,7 +10,8 @@ const TOKEN = 'troque-este-segredo';
 
 // ID da planilha "Painel da Família" (o trecho entre /d/ e /edit na URL).
 // Abas usadas: "Cardápio" (colunas Dia | Almoço | Jantar) e, para a tela de manutenção do carro,
-// "Carro" e "Manutenção" (veja getCar_). Vazio = sem cardápio e sem a tela do carro.
+// "Carro" e "Manutenção" (veja getCar_) e, para a tela de energia solar, "Energia" (veja getEnergia_).
+// Vazio = sem cardápio e sem essas telas.
 const SHEET_ID = '';
 
 // Um perfil por painel. Use ?pessoa=<chave> na URL do painel.
@@ -118,7 +119,7 @@ function doGet(e) {
   const safe = (label, fn, fallback) => {
     try { return fn(); } catch (err) { warnings.push(label + ': ' + err.message); return fallback; }
   };
-  const sheet = SHEET_ID && (profile.menu || profile.carro !== false) ? safe('planilha', () => SpreadsheetApp.openById(SHEET_ID), null) : null;
+  const sheet = SHEET_ID && (profile.menu || profile.carro !== false || profile.energia !== false) ? safe('planilha', () => SpreadsheetApp.openById(SHEET_ID), null) : null;
   const body = JSON.stringify({
     name: profile.name,
     events: safe('agenda', () => getEvents_(profile, days), []),
@@ -131,6 +132,7 @@ function doGet(e) {
     cinema: CINEMA.code && profile.cinema !== false ? safe('cinema', getCinema_, null) : null,
     corridas: CORRIDAS.uf && profile.corridas !== false ? safe('corridas', getCorridas_, null) : null,
     carro: sheet && profile.carro !== false ? safe('carro', () => getCar_(sheet), null) : null,
+    energia: sheet && profile.energia !== false ? safe('energia', () => getEnergia_(sheet), null) : null,
     ingles: profile.ingles === undefined ? null : profile.ingles,
     warnings: warnings,
     updated: new Date().toISOString(),
@@ -885,6 +887,38 @@ function testeCarro() {
   Logger.log('Planilha: ' + sheet.getName() + ' · abas: ' + sheet.getSheets().map(t => t.getName()).join(', '));
   const car = getCar_(sheet);
   Logger.log(car ? JSON.stringify(car, null, 2) : 'Não achei a aba "Manutenção" nesta planilha.');
+}
+
+// ---------------- Energia solar ----------------
+// A tela de energia solar entra no lugar de uma foto, de tempos em tempos. Sem a aba "Energia", ela não aparece.
+// Para tirar de um perfil, coloque energia: false nele.
+// Aba "Energia": uma linha por mês já fechado, em qualquer ordem, colunas
+//   Mês (ex.: 2026-12 ou 12/2026) | kWh | Melhor dia (kWh, opcional) | Dia do melhor (opcional, ex.: 25 ou 25 e 27)
+// O painel usa os últimos 24 meses: 12 no gráfico e os 12 anteriores para comparar.
+function getEnergia_(sheet) {
+  if (!tab_(sheet, 'Energia')) return null;
+  const num = v => typeof v === 'number' ? v : parseFloat(String(v || '').trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
+  const tz = sheet.getSpreadsheetTimeZone();
+  const mes = v => {
+    if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM'); // o Sheets costuma trocar "2026-12" por uma data
+    const t = String(v || '').trim();
+    let m = t.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/]\d{1,2})?$/);
+    if (!m) { m = t.match(/^(?:\d{1,2}\/)?(\d{1,2})[-\/](\d{4})$/); if (m) m = [0, m[2], m[1]]; }
+    return m && +m[2] >= 1 && +m[2] <= 12 ? m[1] + '-' + ('0' + m[2]).slice(-2) : '';
+  };
+  const meses = rows_(sheet, 'Energia')
+    .map(r => ({ m: mes(r[0]), kwh: num(r[1]), melhor: num(r[2]), dias: r[3] instanceof Date ? '' : String(r[3] === undefined ? '' : r[3]).trim() }))
+    .filter(x => x.m && x.kwh > 0)
+    .sort((a, b) => a.m < b.m ? -1 : 1)
+    .slice(-24);
+  return meses.length ? { meses: meses } : null;
+}
+
+/** Rode no editor para conferir o que a tela de energia solar vai mostrar. */
+function testeEnergia() {
+  if (!SHEET_ID) { Logger.log('defina SHEET_ID'); return; }
+  const e = getEnergia_(SpreadsheetApp.openById(SHEET_ID));
+  Logger.log(e ? JSON.stringify(e, null, 2) : 'Não achei a aba "Energia" com meses preenchidos nesta planilha.');
 }
 
 // ---------------- utilitários ----------------
