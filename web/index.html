@@ -109,10 +109,9 @@
   /* os cards ficam sobre o preto: sem desfoque, que pesa no processador da TV */
   .card { background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.1vw; padding: 2vh 1.5vw; overflow: hidden; min-height: 0; }
 
-  /* agenda e cardápio de hoje, lado a lado; nada é cortado: se a agenda não couber, vira páginas */
-  #panel { flex: 1 1 0; display: flex; gap: 1.2vw; min-height: 0; }
-  #agenda { flex: 1.25 1 0; position: relative; }
-  #menu-card { flex: 1 1 0; }
+  /* agenda de hoje; nada é cortado: se a agenda não couber, vira páginas */
+  #panel { flex: 1 1 0; display: flex; min-height: 0; }
+  #agenda { flex: 1 1 0; position: relative; }
   .lbl { font-size: 1.05vw; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; color: var(--accent); margin-bottom: 1vh; }
   .pg { position: absolute; right: 1.5vw; top: 2vh; font-size: 1vw; color: #93a0b4; letter-spacing: 0.1em; }
   #spotify-card { padding: 1.4vh 1.3vw; }
@@ -155,11 +154,6 @@
   .two-cols li { break-inside: avoid; }
   .empty { color: var(--muted); font-style: italic; }
 
-  /* cardápio */
-  .meal + .meal { margin-top: 2vh; }
-  .meal span { display: block; color: #93a0b4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 1vw; margin-bottom: 0.4vh; }
-  .meal b { display: block; font-weight: 500; font-size: 1.6vw; line-height: 1.25; overflow-wrap: break-word; }
-
   .hidden { display: none !important; }
 
   /* versículo do dia: na base da foto, em letra manuscrita */
@@ -173,7 +167,7 @@
   /* com o versículo, as duas Polaroids sobem e diminuem um pouco para não ficar por baixo dele */
   body.has-verse #bg .duo figure { width: 21.3vw; margin-top: -9vh; }
 
-  /* evangelho do dia: reveza com a agenda e o cardápio */
+  /* evangelho do dia: reveza com a agenda */
   #gospel-card { flex: 1 1 0; text-shadow: none; }
   #gospel-card .gh { display: flex; justify-content: space-between; align-items: baseline; gap: 1vw; }
   #gospel-card .gh span { font-size: 1vw; color: #93a0b4; white-space: nowrap; }
@@ -470,7 +464,6 @@
 
     <div id="panel">
       <div class="card" id="agenda"><div class="lbl">Agenda de hoje</div><span class="pg" id="agenda-pg"></span><div id="events"></div></div>
-      <div class="card hidden" id="menu-card"><div class="lbl">Cardápio de hoje</div><div id="menu"></div></div>
     </div>
     <div class="card hidden" id="gospel-card">
       <div class="gh"><div class="lbl">Evangelho do dia</div><span id="gospel-ref"></span></div>
@@ -639,16 +632,6 @@
       }
     }
     $("events").innerHTML = html;
-  }
-
-  // ---------- cardápio de hoje ----------
-  function renderMenu(menu) {
-    var wd = new Date().getDay();
-    var row = (menu || []).filter(function (m) { return m.weekday === wd; })[0], html = "";
-    if (row && row.almoco) html += '<div class="meal"><span>Almoço</span><b>' + esc(row.almoco) + "</b></div>";
-    if (row && row.jantar) html += '<div class="meal"><span>Jantar</span><b>' + esc(row.jantar) + "</b></div>";
-    $("menu").innerHTML = html;
-    $("menu-card").classList.toggle("hidden", !html);
   }
 
   // ---------- fotos (fundo da tela inteira) ----------
@@ -1069,7 +1052,7 @@
     }
   }
 
-  // ---------- coluna da esquerda: agenda e cardápio <-> evangelho ----------
+  // ---------- coluna da esquerda: agenda <-> evangelho ----------
   // Com relógio próprio (não segue a troca de fotos, que pode ser rápida com vídeos curtos):
   // cada página da agenda fica 45 s; depois da última, o evangelho fica o tempo de ser lido; depois, a agenda de novo.
   var panelView = 0;
@@ -1737,16 +1720,16 @@
       n++; tp += map[i].x.prod; tc += map[i].uso;
     }
     var duo = function (cls, l, v) { return '<div><div class="l"><i class="sq' + cls + '"></i>' + l + '</div><div class="big">' + solNum(v) + "<span> kWh</span></div></div>"; };
-    var h = '<div class="chead"><span class="brand bb">Energia solar</span><span class="cname">Gerou e usou</span></div>' +
-      '<div class="duo">' + duo("", "As placas geraram", at.x.prod) + duo(" u", "A casa usou", at.uso) + "</div>" +
+    var h = '<div class="chead"><span class="brand bb">Energia solar</span><span class="cname">Produção e consumo</span></div>' +
+      '<div class="duo">' + duo("", "Geração dos painéis", at.x.prod) + duo(" u", "Consumo", at.uso) + "</div>" +
       '<div class="per mu">Conta de ' + nome + (de && ate ? ", " + de + " a " + ate : "") + "</div>" +
-      '<div class="tit"><span>Últimas 12 contas, em kWh</span><span class="leg"><i class="g"></i>gerou<i class="u"></i>usou</span></div><div class="gr par">';
+      '<div class="tit"><span>Histórico em kWh</span><span class="leg"><i class="g"></i>Produção<i class="u"></i>Consumo</span></div><div class="gr par">';
     for (i = last - 11; i <= last; i++) {
       var c = map[i];
       h += '<div class="c' + (i === last ? " at" : "") + '"><div class="ar">' + (c ? '<i style="height:' + (c.x.prod / max * 100).toFixed(1) + '%"></i><i class="u" style="height:' +
         (c.uso / max * 100).toFixed(1) + '%"></i>' : "") + '</div><div class="ms">' + SOL_MES[i % 12].slice(0, 3) + "</div></div>";
     }
-    return h + '</div><div class="st">' + (tc > 0 ? solStat(n > 1 ? "Gerou em " + n + " contas" : "Gerou nesta conta", solNum(tp / tc * 100) + "%", "do que a casa usou", "") : "") +
+    return h + '</div><div class="st">' + (tc > 0 ? solStat(n > 1 ? "Produção em " + n + " contas" : "Produção nesta conta", solNum(tp / tc * 100) + "%", "do consumo", "") : "") +
       solStat("Comprou da rede", solNum(at.x.rede), "na conta de " + nome) + solStat("Mandou para a rede", solNum(at.x.inj), "na conta de " + nome) + "</div>";
   }
   // page: 0 = produção do mês, 1 = produção x consumo; sem ela, reveza entre as que têm dados
@@ -1989,7 +1972,6 @@
     lastData = data;
     profileName = data.name || "";
     tick();
-    renderMenu(data.menu);
     setPhotos(data.photos || []);
     setSpotify(data.spotify);
     setNews(data.news);
@@ -2030,15 +2012,6 @@
       name: names[p],
       events: events.filter(function (e) { return p === "familia" || e.who === p || e.who === "familia"; })
                     .map(function (e) { e.color = C[e.who]; return e; }),
-      menu: [
-        { weekday: 0, almoco: "Churrasco", jantar: "Sopa de legumes" },
-        { weekday: 1, almoco: "Frango grelhado", jantar: "Omelete" },
-        { weekday: 2, almoco: "Strogonoff", jantar: "Sanduíche natural" },
-        { weekday: 3, almoco: "Feijoada", jantar: "Caldo verde" },
-        { weekday: 4, almoco: "Peixe assado", jantar: "Panqueca" },
-        { weekday: 5, almoco: "Lasanha", jantar: "Pizza caseira" },
-        { weekday: 6, almoco: "Macarronada", jantar: "Lanche" }
-      ],
       photos: [photo("familia1"), tallPhoto("praia2", Date.UTC(2024, 0, 15)), tallPhoto("sitio4", Date.UTC(2025, 6, 10)), photo("parque3")],
       news: [
         { source: "Esportes", title: "Time vence fora de casa e sobe na tabela" },
