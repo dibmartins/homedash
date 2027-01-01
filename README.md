@@ -1,6 +1,6 @@
 # homedash · Painel da Família
 
-Um painel para TV com relógio, tempo, agenda e cardápio do dia, versículo e evangelho do dia, filmes em cartaz, palavras em inglês e fotos.
+Um painel para TV com relógio, tempo, agenda do dia, versículo e evangelho do dia, filmes em cartaz, palavras em inglês e fotos.
 Cada pessoa pode ter o seu painel (`pessoa=pessoa1`, `pessoa2`...) e há um painel geral (`pessoa=familia`).
 
 ![Prévia do painel com dados de exemplo](docs/previa.png)
@@ -10,19 +10,15 @@ Cada pessoa pode ter o seu painel (`pessoa=pessoa1`, `pessoa2`...) e há um pain
 | Pasta | O que tem |
 |---|---|
 | `web/` | O painel (`index.html`, com `carro3d.js` para a tela de manutenção do carro e `palavras.js` com a lista de palavras em inglês). Abra no navegador para ver com dados de exemplo. Publicado no GitHub Pages a cada mudança na `main`. |
-| `apps-script/` | O script do Google Apps Script (`Code.gs` + `appsscript.json`) que lê agenda, cardápio (planilha) e fotos. |
+| `apps-script/` | O script do Google Apps Script (`Code.gs` + `appsscript.json`) que lê agenda, planilha e fotos. |
 | `android/` | App Android TV em Kotlin: um WebView em tela cheia que abre o painel ao ligar a TV. |
 | `scripts/` | `manter-painel-chromecast.sh`: mantém o painel num Chromecast sem Google TV a partir de um celular Android com Termux. |
 
-## 1. Planilha do cardápio (opcional)
+## 1. Planilha do painel (opcional)
 
-Crie uma planilha no Google Sheets e compartilhe com quem mora com você para todos editarem pelo celular. Ela precisa de uma aba chamada **Cardápio**, com a primeira linha de títulos:
+Crie uma planilha no Google Sheets e compartilhe com quem mora com você para todos editarem pelo celular. Ela guarda os dados das telas de manutenção do carro e de energia solar, cada um em suas abas, explicadas mais abaixo.
 
-| Aba | Colunas |
-|---|---|
-| Cardápio | Dia (seg, ter, qua, qui, sex, sáb, dom) · Almoço · Jantar |
-
-Sem planilha (`SHEET_ID` vazio), o painel fica sem o card Cardápio de hoje.
+Sem planilha (`SHEET_ID` vazio), o painel fica sem essas telas.
 
 ## 2. Script (Google Apps Script)
 
@@ -127,7 +123,7 @@ No perfil, preencha `lixo` com os dias e a hora da coleta, por exemplo `lixo: { 
 
 Na base da foto aparece um versículo da Bíblia por dia, o mesmo em todos os perfis. Ele troca à meia-noite. A lista fica em `web/versiculos.js`, em traduções de domínio público. Para acrescentar um versículo, inclua uma linha `["texto", "referência"]`.
 
-O evangelho do dia vem de um serviço gratuito de liturgia diária ([liturgia-diaria](https://github.com/Dancrf/liturgia-diaria)). O script busca o texto e guarda por 6 horas. O card do evangelho reveza com a agenda e o cardápio a cada foto nova, e a letra diminui até o texto inteiro caber. Para conferir, execute `testeEvangelho` no editor do Apps Script. Para desligar o evangelho, deixe `GOSPEL_API` vazio. Se o serviço estiver fora do ar, o card não aparece e o resto do painel continua normal.
+O evangelho do dia vem de um serviço gratuito de liturgia diária ([liturgia-diaria](https://github.com/Dancrf/liturgia-diaria)). O script busca o texto e guarda por 6 horas. O card do evangelho reveza com a agenda a cada foto nova, e a letra diminui até o texto inteiro caber. Para conferir, execute `testeEvangelho` no editor do Apps Script. Para desligar o evangelho, deixe `GOSPEL_API` vazio. Se o serviço estiver fora do ar, o card não aparece e o resto do painel continua normal.
 
 ## 10. Filmes em cartaz (opcional)
 
@@ -141,7 +137,7 @@ O script guarda a programação por 3 horas. Para conferir, execute `testeCinema
 
 De tempos em tempos (a cada 6 fotos, por 40 segundos), a tela da direita mostra a manutenção do carro no lugar da foto, como os filmes em cartaz. Ela aparece em todos os perfis. São cards para o que precisa de atenção, barras de saúde (verde, amarelo, vermelho) para cada item, medidores e um carro 3D girando devagar. O carro é um modelo estilizado feito em código (`carro3d.js`, com three.js), sem arquivo 3D externo, e só é desenhado enquanto a tela está aparecendo. No Chromecast antigo, que tem pouca memória, aparece uma foto fixa do mesmo carro (`carro.png`).
 
-Os dados ficam em duas abas da mesma planilha do cardápio:
+Os dados ficam em duas abas da planilha do painel:
 
 | Aba | Colunas |
 |---|---|
@@ -156,7 +152,7 @@ Sem a aba Manutenção, a tela não aparece. Para tirar de um perfil, coloque `c
 
 De tempos em tempos (a cada 7 fotos, por 40 segundos), a tela da direita mostra a produção dos painéis solares no lugar da foto: o último mês fechado em destaque, comparado com o mesmo mês do ano anterior, as barras dos últimos 12 meses (o traço claro é o mesmo mês um ano antes), o total do ano, a média por dia e o melhor dia.
 
-Os dados ficam na aba **Energia** da mesma planilha do cardápio, uma linha por mês já fechado, em qualquer ordem:
+Os dados ficam na aba **Energia** da planilha do painel, uma linha por mês já fechado, em qualquer ordem:
 
 | Aba | Colunas |
 |---|---|
