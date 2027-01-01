@@ -26,7 +26,7 @@
     corridas 0 desliga a tela de corridas de rua (que aparece no lugar de uma foto, de tempos em tempos)
     ingles  nível das palavras em inglês: basico, intermediario ou avancado (o padrão vem do perfil no script,
             senão intermediario); 0 desliga a tela de palavras (que aparece no lugar de uma foto, de tempos em tempos)
-    energia 0 desliga a tela de energia solar (que aparece no lugar de uma foto, de tempos em tempos)
+    energia 0 desliga as telas de energia solar e de produção x consumo (que aparecem no lugar de uma foto, de tempos em tempos)
     carro3d 0 tira o carro 3D dessa tela (no Chromecast ele já fica desligado, para poupar memória)
   Sem "api", o painel mostra dados de exemplo.
 -->
@@ -390,6 +390,21 @@
   #solar .ms { flex: none; margin-top: 0.8vh; font-size: 1.1vw; color: #a3acba; }
   #solar .c.at .ar i { background: #ffd23f; }
   #solar .c.at .ms { color: #eef1f5; font-weight: 700; }
+  /* produção x consumo: duas barras por conta */
+  #solar .duo { display: flex; gap: 3.6vw; margin-top: 3.4vh; flex: none; }
+  #solar .duo .l { display: flex; align-items: center; gap: 0.6vw; font-size: 1.4vw; color: #d5dbe5; margin-bottom: 1.2vh; }
+  #solar .duo .big { font-size: 7.4vw; }
+  #solar .duo .big span { font-size: 2.2vw; }
+  #solar .sq { width: 1vw; height: 1vw; border-radius: 0.25vw; background: #ffd23f; flex: none; }
+  #solar .sq.u, #solar .leg i.u, #solar .par .ar i.u { background: #5cb8ec; }
+  #solar .leg i.g { background: #ffd23f; }
+  #solar .leg i.u { margin-left: 0.7vw; }
+  #solar .per { flex: none; font-size: 1.35vw; margin-top: 2vh; }
+  #solar .par { padding-top: 1vh; }
+  #solar .par .ar i { left: 12%; right: 51%; background: #ffd23f; opacity: 0.6; }
+  #solar .par .ar i.u { left: 51%; right: 12%; }
+  #solar .par .c.at .ar i { opacity: 1; }
+  #solar .par .c.at .ar i.u { background: #5cb8ec; }
   #solar .st { flex: none; display: flex; gap: 1.7vw; margin-top: 3vh; font-size: 1.2vw; }
   #solar .st > div { flex: 1 1 0; min-width: 0; }
   #solar .st b { display: block; font-size: 2.4vw; line-height: 1.2; white-space: nowrap; }
@@ -962,7 +977,7 @@
     prefetchNext();
   }
   // Botões de canal do controle (CH+ / CH−, no app da TV) ou Page Up / Page Down no computador:
-  // pula para a tela seguinte/anterior na ordem fotos → cinema → carro → corridas → inglês → energia solar (só as que têm dados).
+  // pula para a tela seguinte/anterior na ordem fotos → cinema → carro → corridas → inglês → energia solar → produção x consumo (só as que têm dados).
   // Se só houver fotos, passa para a foto seguinte/anterior. Depois a rotação segue normalmente.
   var lastSkip = 0;
   function skipScreen(step) {
@@ -974,8 +989,9 @@
     if (carReady()) list.push("carro");
     if (corrReady()) list.push("corr");
     if (vocReady()) list.push("voc");
-    if (solReady()) list.push("solar");
-    var cur = cineOn ? "cine" : carOn ? "carro" : corrOn ? "corr" : vocOn ? "voc" : solOn ? "solar" : "fotos";
+    if (solMesReady()) list.push("solar");
+    if (solConReady()) list.push("consumo");
+    var cur = cineOn ? "cine" : carOn ? "carro" : corrOn ? "corr" : vocOn ? "voc" : solOn ? (solPage ? "consumo" : "solar") : "fotos";
     var i = Math.max(0, list.indexOf(cur));
     var to = list[(i + step + list.length) % list.length];
     if (cineOn) hideCine();
@@ -987,7 +1003,7 @@
     else if (to === "carro") { carCount = 0; showCar(); scheduleNext(CAR_MS); }
     else if (to === "corr") { corrCount = 0; showCorr(); scheduleNext(CORR_MS); }
     else if (to === "voc") { vocCount = 0; showVoc(); scheduleNext(VOC_MS); }
-    else if (to === "solar") { solCount = 0; showSol(); scheduleNext(SOL_MS); }
+    else if (to === "solar" || to === "consumo") { solCount = 0; showSol(to === "consumo" ? 1 : 0); scheduleNext(SOL_MS); }
     else if (photos.length) showPhoto(cur === "fotos" ? step : 1);
   }
   window.__skipScreen = skipScreen;
@@ -1647,13 +1663,17 @@
   // De tempos em tempos, a tela da direita mostra a produção dos painéis solares no lugar da foto: o último mês
   // fechado, os 12 meses até ele (cada um com a marca do mesmo mês do ano anterior) e o total do ano.
   // Os dados vêm da aba "Energia" da planilha, uma linha por mês (veja getEnergia_ no script).
+  // Com a aba "Consumo", reveza com uma segunda tela: o que as placas geraram e o que a casa usou em cada conta de luz.
   var SOL_PARAM = (params.get("energia") || "").toLowerCase();
-  var SOL_EVERY = 7, SOL_MS = 40 * 1000, solCount = 0, solOn = false, solHideTimer = null;
+  var SOL_EVERY = 7, SOL_MS = 40 * 1000, solCount = 0, solOn = false, solPage = 1, solHideTimer = null;
   var SOL_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  function solReady() {
+  function solHas(k) {
     var e = lastData && lastData.energia;
-    return SOL_PARAM !== "0" && !!(e && e.meses && e.meses.length);
+    return SOL_PARAM !== "0" && !!(e && e[k] && e[k].length);
   }
+  function solMesReady() { return solHas("meses"); }
+  function solConReady() { return solHas("contas"); }
+  function solReady() { return solMesReady() || solConReady(); }
   function solNum(x, d) {
     var p = Math.abs(x).toFixed(d || 0).split(".");
     return (x < 0 && +Math.abs(x).toFixed(d || 0) ? "−" : "") + p[0].replace(/\B(?=(\d{3})+$)/g, ".") + (p[1] ? "," + p[1] : "");
@@ -1703,8 +1723,36 @@
     if (atual.melhor > 0) h += solStat("Melhor dia", solNum(atual.melhor, 1), atual.dias ? (/^\d+$/.test(atual.dias) ? "dia " : "dias ") + esc(atual.dias) : "em " + nome);
     return h + "</div>";
   }
-  function solStat(l, v, s) { return '<div><div class="mu">' + l + "</div><b>" + v + "<span> kWh</span></b><div>" + s + "</div></div>"; }
-  function showSol() {
+  function solStat(l, v, s, u) { return '<div><div class="mu">' + l + "</div><b>" + v + "<span>" + (u === undefined ? " kWh" : u) + "</span></b><div>" + s + "</div></div>"; }
+  function solDia(d) { var p = String(d || "").split("-"); return p.length === 3 ? +p[2] + " de " + SOL_MES[+p[1] - 1].slice(0, 3) + "." : ""; }
+  // Produção x consumo. O período é o da conta (de leitura a leitura), não o mês do calendário.
+  // Consumo da casa = comprado da rede + produção - energia mandada para a rede.
+  function solConHtml(contas) {
+    var map = {}, last = -1, i, max = 1, n = 0, tp = 0, tc = 0;
+    contas.forEach(function (x) { var k = solIdx(x.m); map[k] = { x: x, uso: x.rede + x.prod - x.inj }; if (k > last) last = k; });
+    var at = map[last], nome = SOL_MES[last % 12], de = solDia(at.x.de), ate = solDia(at.x.ate);
+    for (i = last - 11; i <= last; i++) {
+      if (!map[i]) continue;
+      max = Math.max(max, map[i].x.prod, map[i].uso);
+      n++; tp += map[i].x.prod; tc += map[i].uso;
+    }
+    var duo = function (cls, l, v) { return '<div><div class="l"><i class="sq' + cls + '"></i>' + l + '</div><div class="big">' + solNum(v) + "<span> kWh</span></div></div>"; };
+    var h = '<div class="chead"><span class="brand bb">Energia solar</span><span class="cname">Gerou e usou</span></div>' +
+      '<div class="duo">' + duo("", "As placas geraram", at.x.prod) + duo(" u", "A casa usou", at.uso) + "</div>" +
+      '<div class="per mu">Conta de ' + nome + (de && ate ? ", " + de + " a " + ate : "") + "</div>" +
+      '<div class="tit"><span>Últimas 12 contas, em kWh</span><span class="leg"><i class="g"></i>gerou<i class="u"></i>usou</span></div><div class="gr par">';
+    for (i = last - 11; i <= last; i++) {
+      var c = map[i];
+      h += '<div class="c' + (i === last ? " at" : "") + '"><div class="ar">' + (c ? '<i style="height:' + (c.x.prod / max * 100).toFixed(1) + '%"></i><i class="u" style="height:' +
+        (c.uso / max * 100).toFixed(1) + '%"></i>' : "") + '</div><div class="ms">' + SOL_MES[i % 12].slice(0, 3) + "</div></div>";
+    }
+    return h + '</div><div class="st">' + (tc > 0 ? solStat(n > 1 ? "Gerou em " + n + " contas" : "Gerou nesta conta", solNum(tp / tc * 100) + "%", "do que a casa usou", "") : "") +
+      solStat("Comprou da rede", solNum(at.x.rede), "na conta de " + nome) + solStat("Mandou para a rede", solNum(at.x.inj), "na conta de " + nome) + "</div>";
+  }
+  // page: 0 = produção do mês, 1 = produção x consumo; sem ela, reveza entre as que têm dados
+  function showSol(page) {
+    if (page === undefined) page = solPage ? 0 : 1;
+    solPage = page === 1 ? (solConReady() ? 1 : 0) : (solMesReady() ? 0 : 1);
     bgGen++; // cancela vídeo que ainda estava carregando
     if (NATIVE && document.documentElement.classList.contains("nv")) {
       NATIVE.stop();
@@ -1713,7 +1761,7 @@
     }
     clearTimeout(solHideTimer);
     var el = $("solar");
-    el.innerHTML = solHtml(lastData.energia.meses);
+    el.innerHTML = solPage ? solConHtml(lastData.energia.contas) : solHtml(lastData.energia.meses);
     el.classList.remove("hidden");
     solOn = true;
     document.body.classList.add("solar");
@@ -2053,6 +2101,10 @@
         meses: [520, 490, 470, 400, 340, 310, 330, 390, 430, 480, 510, 540, 500, 505, 455, 410, 325, 315, 318, 402, 415, 470, 525, 560].map(function (k, i) {
           var d = new Date(new Date().getFullYear(), new Date().getMonth() - 24 + i, 1);
           return { m: d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2), kwh: k, melhor: k / 22, dias: "12" };
+        }),
+        contas: [[560, 300, 330], [520, 340, 310], [540, 390, 320], [450, 330, 300], [380, 290, 270], [330, 250, 240], [325, 235, 255], [360, 250, 275], [400, 280, 285], [440, 310, 300], [490, 345, 300], [530, 350, 360]].map(function (k, i) {
+          var hoje = new Date(), f = function (m, d) { var x = new Date(hoje.getFullYear(), hoje.getMonth() + m, d); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
+          return { m: f(i - 12, 1).slice(0, 7), de: f(i - 13, 10), ate: f(i - 12, 10), prod: k[0], rede: k[1], inj: k[2] };
         })
       },
       demo: true
