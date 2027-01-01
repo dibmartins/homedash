@@ -56,7 +56,7 @@ O workflow `.github/workflows/android.yml` gera o APK a cada mudança em `androi
 3. Abra o **Painel da Família**. Na primeira vez aparece a configuração. O jeito mais fácil: no celular, copie o endereço completo do painel (o mesmo que você usa no navegador, com `pessoa`, `api`, `token` etc.), abra o app **Google TV**, toque no teclado do controle virtual e cole no primeiro campo. O app preenche o resto sozinho; é só conferir e salvar.
 4. Marque "Abrir o painel quando a TV ligar". No Android 10 ou mais novo, o app pede a permissão "Sobrepor a outros apps", necessária para abrir sozinho. Se a TV não mostrar essa tela, ative pelo computador: `adb shell appops set br.com.homedash SYSTEM_ALERT_WINDOW allow`.
 
-**No controle:** as setas para os lados trocam de perfil (família, pessoa 1, 2, 3) e a escolha fica salva. Os botões de canal (CH+ / CH−) pulam para a tela seguinte/anterior do lado direito (fotos, cinema, carro, corridas, inglês, energia solar); no computador, Page Down / Page Up fazem o mesmo. Toque curto no OK recarrega o painel. Segure o OK (ou aperte MENU) para voltar à configuração.
+**No controle:** as setas para os lados trocam de perfil (família, pessoa 1, 2, 3) e a escolha fica salva. Os botões de canal (CH+ / CH−) pulam para a tela seguinte/anterior do lado direito (fotos, cinema, carro, corridas, inglês, energia solar, produção x consumo); no computador, Page Down / Page Up fazem o mesmo. Toque curto no OK recarrega o painel. Segure o OK (ou aperte MENU) para voltar à configuração.
 
 **Assinatura:** para que cada versão nova instale por cima da anterior, cadastre os segredos `HOMEDASH_KEYSTORE_BASE64`, `HOMEDASH_KEYSTORE_PASSWORD`, `HOMEDASH_KEY_ALIAS` e `HOMEDASH_KEY_PASSWORD` em **Settings > Secrets and variables > Actions**. Sem eles, o APK sai com a chave de debug.
 
@@ -164,7 +164,15 @@ Os dados ficam na aba **Energia** da mesma planilha do cardápio, uma linha por 
 
 Com 24 meses preenchidos, todas as comparações aparecem; com menos, a tela mostra só o que dá para calcular. Basta acrescentar uma linha a cada mês.
 
-Sem a aba Energia, a tela não aparece. Para tirar de um perfil, coloque `energia: false` nele; para desligar numa TV, use `?energia=0` no endereço do painel. Para conferir os dados, execute `testeEnergia` no editor do Apps Script.
+**Produção x consumo:** com a aba **Consumo**, também opcional, a tela de energia reveza com outra, que mostra quanto as placas geraram e quanto a casa usou em cada uma das últimas 12 contas de luz. Uma linha por conta, em qualquer ordem:
+
+| Aba | Colunas |
+|---|---|
+| Consumo | Conta (ex.: `12/2026`) · Início · Leitura · Produção no período (kWh) · Comprado da rede (kWh) · Mandado para a rede (kWh) |
+
+Início e Leitura são as datas das leituras do medidor, que não coincidem com o mês do calendário, e a produção é a soma dos dias entre elas. O consumo da casa é calculado: comprado + produção − mandado para a rede.
+
+Sem essas abas, as telas não aparecem. Para tirar de um perfil, coloque `energia: false` nele; para desligar numa TV, use `?energia=0` no endereço do painel. Para conferir os dados, execute `testeEnergia` no editor do Apps Script.
 
 ## Fotos e vídeos do álbum
 

@@ -10,7 +10,7 @@ const TOKEN = 'troque-este-segredo';
 
 // ID da planilha "Painel da Família" (o trecho entre /d/ e /edit na URL).
 // Abas usadas: "Cardápio" (colunas Dia | Almoço | Jantar) e, para a tela de manutenção do carro,
-// "Carro" e "Manutenção" (veja getCar_) e, para a tela de energia solar, "Energia" (veja getEnergia_).
+// "Carro" e "Manutenção" (veja getCar_) e, para as telas de energia solar, "Energia" e "Consumo" (veja getEnergia_).
 // Vazio = sem cardápio e sem essas telas.
 const SHEET_ID = '';
 
@@ -890,15 +890,18 @@ function testeCarro() {
 }
 
 // ---------------- Energia solar ----------------
-// A tela de energia solar entra no lugar de uma foto, de tempos em tempos. Sem a aba "Energia", ela não aparece.
+// A tela de energia solar entra no lugar de uma foto, de tempos em tempos. Sem as abas abaixo, ela não aparece.
 // Para tirar de um perfil, coloque energia: false nele.
 // Aba "Energia": uma linha por mês já fechado, em qualquer ordem, colunas
 //   Mês (ex.: 2026-12 ou 12/2026) | kWh | Melhor dia (kWh, opcional) | Dia do melhor (opcional, ex.: 25 ou 25 e 27)
 // O painel usa os últimos 24 meses: 12 no gráfico e os 12 anteriores para comparar.
+// Aba "Consumo" (opcional, liga a tela de produção x consumo): uma linha por conta de luz, em qualquer ordem, colunas
+//   Conta (ex.: 12/2026) | Início | Leitura | Produção no período (kWh) | Comprado da rede (kWh) | Mandado para a rede (kWh)
+//   Início e Leitura são as datas das leituras do medidor; a produção é a soma dos dias entre elas.
+//   O consumo da casa é calculado: comprado + produção - mandado. Linhas sem um desses três números são ignoradas.
 function getEnergia_(sheet) {
-  if (!tab_(sheet, 'Energia')) return null;
-  const num = v => typeof v === 'number' ? v : parseFloat(String(v || '').trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
   const tz = sheet.getSpreadsheetTimeZone();
+  const num = v => typeof v === 'number' ? v : parseFloat(String(v === undefined ? '' : v).trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
   const mes = v => {
     if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM'); // o Sheets costuma trocar "2026-12" por uma data
     const t = String(v || '').trim();
@@ -906,19 +909,26 @@ function getEnergia_(sheet) {
     if (!m) { m = t.match(/^(?:\d{1,2}\/)?(\d{1,2})[-\/](\d{4})$/); if (m) m = [0, m[2], m[1]]; }
     return m && +m[2] >= 1 && +m[2] <= 12 ? m[1] + '-' + ('0' + m[2]).slice(-2) : '';
   };
+  const dia = v => {
+    if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    const t = String(v || '').trim(), m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '');
+  };
+  const ordem = (a, b) => a.m < b.m ? -1 : 1;
   const meses = rows_(sheet, 'Energia')
-    .map(r => ({ m: mes(r[0]), kwh: num(r[1]), melhor: num(r[2]), dias: r[3] instanceof Date ? '' : String(r[3] === undefined ? '' : r[3]).trim() }))
-    .filter(x => x.m && x.kwh > 0)
-    .sort((a, b) => a.m < b.m ? -1 : 1)
-    .slice(-24);
-  return meses.length ? { meses: meses } : null;
+    .map(r => ({ m: mes(r[0]), kwh: num(r[1]) || 0, melhor: num(r[2]) || 0, dias: r[3] instanceof Date ? '' : String(r[3] === undefined ? '' : r[3]).trim() }))
+    .filter(x => x.m && x.kwh > 0).sort(ordem).slice(-24);
+  const contas = rows_(sheet, 'Consumo')
+    .map(r => ({ m: mes(r[0]), de: dia(r[1]), ate: dia(r[2]), prod: num(r[3]), rede: num(r[4]), inj: num(r[5]) }))
+    .filter(x => x.m && x.prod >= 0 && x.rede >= 0 && x.inj >= 0).sort(ordem).slice(-12);
+  return meses.length || contas.length ? { meses: meses, contas: contas } : null;
 }
 
-/** Rode no editor para conferir o que a tela de energia solar vai mostrar. */
+/** Rode no editor para conferir o que as telas de energia solar vão mostrar. */
 function testeEnergia() {
   if (!SHEET_ID) { Logger.log('defina SHEET_ID'); return; }
   const e = getEnergia_(SpreadsheetApp.openById(SHEET_ID));
-  Logger.log(e ? JSON.stringify(e, null, 2) : 'Não achei a aba "Energia" com meses preenchidos nesta planilha.');
+  Logger.log(e ? e.meses.length + ' meses · ' + e.contas.length + ' contas\n' + JSON.stringify(e, null, 2) : 'Não achei as abas "Energia" e "Consumo" preenchidas nesta planilha.');
 }
 
 // ---------------- utilitários ----------------
